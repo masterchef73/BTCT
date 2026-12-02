@@ -111,6 +111,16 @@ td a{color:var(--gold);text-decoration:none}
 .legend i{width:14px;height:14px;border-radius:4px;margin-top:5px}
 .legend b{display:block}.legend span{color:var(--mute);font-size:15px}
 
+/* flywheel */
+.fly{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:30px}
+@media(max-width:900px){.fly{grid-template-columns:minmax(0,1fr)}}
+.wheel svg{width:100%;height:auto;display:block;font-family:Inter,sans-serif}
+.flow{list-style:none;margin:0;padding:0;counter-reset:f;display:grid;gap:18px}
+.flow li{counter-increment:f;display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px}
+.flow li::before{content:counter(f);grid-row:span 2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--gold);color:var(--gold);font:800 16px Sora,sans-serif}
+.flow li:last-child::before{background:var(--btc);border-color:var(--btc);color:#1a0f00}
+.flow b{font:700 18px Sora,sans-serif}.flow span{color:var(--mute)}
+
 /* how it works */
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:30px}
 @media(max-width:980px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -143,7 +153,7 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
       <a href="#token">Token</a>
       <a href="#treasury">Treasury</a>
       <a href="#payouts">Payouts</a>
-      <a href="#how">How it works</a>
+      <a href="#how">Flywheel</a>
       <a href="#verify">Verify</a>
     </div>
     <a class="btn pri" href="#treasury">Open the vault</a>
@@ -154,7 +164,7 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div>
       <h1>The vault that <em>stacks Bitcoin.</em></h1>
-      <p>BTCT is launching on Elysium. Fees from every trade go into a treasury that holds $BTC, and that treasury collects every wrapped-Bitcoin reward it earns. Every number here is pulled live from the chain.</p>
+      <p>BTCT is launching on Elysium. Fees from every trade go into a treasury that holds $BTC, and the wrapped Bitcoin it earns buys back BTCT. Every number here is pulled live from the chain.</p>
       <div class="cta">
         <a class="btn pri" href="#treasury">See the treasury</a>
         <a class="btn sec" id="solscanHero" target="_blank" rel="noopener">Verify on Solscan ↗</a>
@@ -199,7 +209,7 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
       <div class="total"><h3>WHERE EVERY TRADE FEE GOES</h3><span class="num">5%</span></div>
       <div class="bar" role="img" aria-label="4% to treasury, 1% to holders"><div class="t">4%</div><div class="h">1%</div></div>
       <div class="legend">
-        <div><i style="background:var(--btc)"></i><p style="margin:0"><b>4% to the treasury</b><span>Collected in HYPE, swapped into Big Titty Coin on Solana and added to the vault.</span></p></div>
+        <div><i style="background:var(--btc)"></i><p style="margin:0"><b>4% to the treasury</b><span>Collected in HYPE and swapped into Big Titty Coin on Solana for the vault. The wBTC the vault earns goes back into BTCT buybacks.</span></p></div>
         <div><i style="background:#5ee0c4"></i><p style="margin:0"><b>1% to BTCT holders</b><span>Paid out in HYPE, distributed automatically by the launchpad.</span></p></div>
       </div>
     </div>
@@ -263,13 +273,17 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
 
 <section class="band" id="how">
   <div class="wrap">
-    <h2>How the vault fills</h2>
-    <p class="lede">No promises and nothing hidden. The vault just follows the chain.</p>
-    <div class="steps">
-      <div class="step"><b>1. BTCT is traded</b><p>Every BTCT buy and sell on Elysium pays a 5% fee: 1% goes to BTCT holders in HYPE, 4% goes to the treasury.</p></div>
-      <div class="step"><b>2. Fees become $BTC</b><p>The treasury's HYPE is swapped into Big Titty Coin on Solana and sent to the vault wallet.</p></div>
-      <div class="step"><b>3. The vault earns Bitcoin</b><p>Big Titty Coin sends part of its trading fees to holders as wrapped Bitcoin, and the vault collects its share.</p></div>
-      <div class="step"><b>4. It's all on-chain</b><p>This page reads the vault directly from Solana every minute. Anyone can check every payout on Solscan.</p></div>
+    <h2>The 2-chain flywheel</h2>
+    <p class="lede">BTCT trading on Elysium fills the vault on Solana, and the Bitcoin the vault earns goes back into BTCT. No promises and nothing hidden. It all happens on-chain.</p>
+    <div class="fly">
+      <div class="wheel"><svg viewBox="0 0 520 440" role="img" aria-label="Flywheel: BTCT trades on Elysium pay a 4% fee in HYPE, swapped into Big Titty Coin on Solana, which earns wBTC rewards that buy back BTCT"><defs><marker id="ah0" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d9b46a"/></marker><marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f7931a"/></marker></defs><path d="M340.0 81.4 A160 160 0 0 1 398.6 140.0" fill="none" stroke="#d9b46a" stroke-width="2.5" marker-end="url(#ah0)"/><text x="339.2" y="145.8" text-anchor="middle" font-size="17" fill="#9c9285" font-weight="600">fee</text><path d="M398.6 300.0 A160 160 0 0 1 340.0 358.6" fill="none" stroke="#d9b46a" stroke-width="2.5" marker-end="url(#ah0)"/><text x="339.2" y="304.2" text-anchor="middle" font-size="17" fill="#9c9285" font-weight="600">swap</text><path d="M180.0 358.6 A160 160 0 0 1 121.4 300.0" fill="none" stroke="#d9b46a" stroke-width="2.5" marker-end="url(#ah0)"/><text x="180.8" y="304.2" text-anchor="middle" font-size="17" fill="#9c9285" font-weight="600">rewards</text><path d="M121.4 140.0 A160 160 0 0 1 180.0 81.4" fill="none" stroke="#f7931a" stroke-width="3.5" marker-end="url(#ah3)"/><text x="180.8" y="145.8" text-anchor="middle" font-size="17" fill="#f7931a" font-weight="600">buyback</text><g><rect x="172.0" y="27.0" width="176" height="66" rx="14" fill="#17140f" stroke="#5ee0c4" stroke-width="2"/><text x="260.0" y="56.0" text-anchor="middle" font-size="18" font-weight="700" fill="#f5efe6">BTCT trades</text><text x="260.0" y="79.0" text-anchor="middle" font-size="15" fill="#5ee0c4">Elysium</text></g><g><rect x="332.0" y="187.0" width="176" height="66" rx="14" fill="#17140f" stroke="#5ee0c4" stroke-width="2"/><text x="420.0" y="216.0" text-anchor="middle" font-size="18" font-weight="700" fill="#f5efe6">4% fee in HYPE</text><text x="420.0" y="239.0" text-anchor="middle" font-size="15" fill="#5ee0c4">Elysium</text></g><g><rect x="172.0" y="347.0" width="176" height="66" rx="14" fill="#17140f" stroke="#f7931a" stroke-width="2"/><text x="260.0" y="376.0" text-anchor="middle" font-size="18" font-weight="700" fill="#f5efe6">$BTC in vault</text><text x="260.0" y="399.0" text-anchor="middle" font-size="15" fill="#f7931a">Solana</text></g><g><rect x="12.0" y="187.0" width="176" height="66" rx="14" fill="#17140f" stroke="#f7931a" stroke-width="2"/><text x="100.0" y="216.0" text-anchor="middle" font-size="18" font-weight="700" fill="#f5efe6">wBTC rewards</text><text x="100.0" y="239.0" text-anchor="middle" font-size="15" fill="#f7931a">Solana</text></g><text x="260" y="215" text-anchor="middle" font-family="Sora,sans-serif" font-size="24" font-weight="800" fill="#f5efe6">2-chain</text><text x="260" y="244" text-anchor="middle" font-family="Sora,sans-serif" font-size="24" font-weight="800" fill="#f7931a">flywheel</text></svg></div>
+      <ol class="flow">
+        <li><b>BTCT is traded on Elysium</b><span>Every buy and sell pays a 5% fee. 1% goes straight to BTCT holders in HYPE.</span></li>
+        <li><b>4% goes to the treasury</b><span>The treasury's share is collected in HYPE.</span></li>
+        <li><b>HYPE becomes $BTC on Solana</b><span>The HYPE is swapped into Big Titty Coin and sent to the vault wallet.</span></li>
+        <li><b>The vault earns Bitcoin</b><span>Big Titty Coin pays its holders wrapped Bitcoin, and the vault collects its share.</span></li>
+        <li><b>wBTC buys back BTCT</b><span>The vault spends the wBTC it earns on BTCT buybacks on Elysium, and the loop starts again.</span></li>
+      </ol>
     </div>
   </div>
 </section>
@@ -465,7 +479,7 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
       $("rUsd").textContent = usdFmt(total * btc.price);
       $("rCount").textContent = payouts.length.toLocaleString("en-US");
       $("rLast").textContent = payouts.length ? new Date(payouts[payouts.length-1].t * 1000).toLocaleDateString([], {month:"short", day:"numeric"}) : "—";
-      $("rNote").textContent = "Rewards valued at today's Bitcoin price of " + usdFmt(btc.price) + ". Vault total = $BTC holdings + wBTC held now.";
+      $("rNote").textContent = "Rewards valued at today's Bitcoin price of " + usdFmt(btc.price) + ". The total collected includes wBTC already spent on BTCT buybacks. Vault total = $BTC holdings + wBTC held now.";
       draw(); renderLedger(btc.price);
 
       $("status").classList.remove("err");
