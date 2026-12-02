@@ -85,6 +85,32 @@ section.alt{background:var(--bg2);border-block:1px solid var(--line)}
 .up{color:var(--up)}.down{color:var(--down)}
 @media(max-width:480px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
+/* tabs */
+.tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px}
+.tabs button{min-height:40px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--mute);font:600 15px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--btc);color:#1a0f00}
+
+/* vault opening animation */
+#vaultFx{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:rgba(5,4,3,.96);perspective:1400px;cursor:pointer}
+#vaultFx.on{display:grid}
+#vaultFx>*{grid-area:1/1}
+.fx-glow{width:min(80vmin,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffd27a 0%,#f7931a 35%,rgba(247,147,26,0) 70%);opacity:0}
+.fx-door{width:min(70vmin,460px);aspect-ratio:1;transform-origin:left center;filter:drop-shadow(0 30px 60px rgba(0,0,0,.7))}
+.fx-door svg{width:100%;height:100%;display:block}
+#fxHandle{transform-origin:240px 240px}
+.fx-coins{width:0;height:0;position:relative}
+.fx-coins span{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3a1,#f7931a 60%,#b86400);color:#1a0f00;display:grid;place-items:center;font:800 18px Sora,sans-serif;opacity:0}
+.fx-label{align-self:end;margin-bottom:9vh;font:600 15px Inter,sans-serif;color:var(--gold);letter-spacing:.04em}
+#vaultFx.on #fxHandle{animation:fxTurn .9s cubic-bezier(.6,0,.3,1) forwards}
+#vaultFx.on .fx-door{animation:fxOpen 1s .95s cubic-bezier(.55,0,.25,1) forwards}
+#vaultFx.on .fx-glow{animation:fxGlow 1.2s 1.05s ease-out forwards}
+#vaultFx.on .fx-coins span{animation:fxCoin 1.1s var(--d) cubic-bezier(.2,.7,.3,1) forwards}
+#vaultFx.out{opacity:0;transition:opacity .4s}
+@keyframes fxTurn{to{transform:rotate(-300deg)}}
+@keyframes fxOpen{to{transform:rotateY(-112deg)}}
+@keyframes fxGlow{0%{opacity:0;transform:scale(.4)}40%{opacity:1}100%{opacity:.85;transform:scale(1.6)}}
+@keyframes fxCoin{0%{opacity:0;transform:translate(0,0) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}
+
 /* payouts */
 .fig{position:relative;height:220px;margin-bottom:22px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
@@ -92,7 +118,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
 td{padding:12px 10px;border-bottom:1px solid var(--line)}
 td.r,th.r{text-align:right}
-td a{color:var(--gold);text-decoration:none}
+td a{color:var(--gold);text-decoration:none;white-space:nowrap}
 .empty{color:var(--mute);padding:20px 0}
 
 /* token */
@@ -152,11 +178,11 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
     <div class="links">
       <a href="#token">Token</a>
       <a href="#treasury">Treasury</a>
-      <a href="#payouts">Payouts</a>
+      <a href="#payouts">Ledger</a>
       <a href="#how">Flywheel</a>
       <a href="#verify">Verify</a>
     </div>
-    <a class="btn pri" href="#treasury">Open the vault</a>
+    <a class="btn pri" href="#treasury" data-vault>Open the vault</a>
   </div>
 </nav>
 
@@ -210,7 +236,7 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
       <div class="bar" role="img" aria-label="4% to treasury, 1% to holders"><div class="t">4%</div><div class="h">1%</div></div>
       <div class="legend">
         <div><i style="background:var(--btc)"></i><p style="margin:0"><b>4% to the treasury</b><span>Collected in HYPE and swapped into Big Titty Coin on Solana for the vault. The wBTC the vault earns goes back into BTCT buybacks.</span></p></div>
-        <div><i style="background:#5ee0c4"></i><p style="margin:0"><b>1% to BTCT holders</b><span>Paid out in HYPE, distributed automatically by the launchpad.</span></p></div>
+        <div><i style="background:#5ee0c4"></i><p style="margin:0"><b>1% to BTCT holders</b><span>Paid out in HYPE.</span></p></div>
       </div>
     </div>
   </div>
@@ -257,15 +283,20 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
   <div class="wrap">
     <div class="head">
       <div>
-        <h2>Payout ledger</h2>
-        <p class="lede">Every wrapped-Bitcoin reward that has landed in the vault.</p>
+        <h2>Treasury ledger</h2>
+        <p class="lede">Every $BTC buy the treasury makes and every wBTC reward that lands in the vault.</p>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-buys" aria-selected="true">$BTC buys</button>
+        <button role="tab" id="tab-rewards" aria-selected="false">wBTC rewards</button>
       </div>
     </div>
-    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Cumulative Bitcoin collected over time"></svg></div>
+    <p class="lede" id="ledgerSum" style="margin:-10px 0 18px;font-size:15px"></p>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Cumulative amount over time"></svg></div>
     <div style="overflow-x:auto">
       <table>
-        <thead><tr><th>Date</th><th class="r">Amount</th><th class="r">Transaction</th></tr></thead>
-        <tbody id="ledger"><tr><td colspan="3" class="empty">Loading payouts…</td></tr></tbody>
+        <thead><tr><th>Date</th><th class="r" id="amtHead">Bought</th><th class="r">Transaction</th></tr></thead>
+        <tbody id="ledger"><tr><td colspan="3" class="empty">Loading ledger…</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -296,6 +327,29 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
     <div class="buy" id="buy"></div>
   </div>
 </section>
+
+<div id="vaultFx" aria-hidden="true">
+  <div class="fx-glow"></div>
+  <div class="fx-coins" id="fxCoins"></div>
+  <div class="fx-door">
+    <svg viewBox="0 0 480 480">
+      <circle cx="240" cy="240" r="232" fill="url(#rim)"/>
+      <circle cx="240" cy="240" r="214" fill="url(#steel)"/>
+      <g id="fxBolts" fill="#d9b46a"></g>
+      <circle cx="240" cy="240" r="168" fill="none" stroke="#2c271f" stroke-width="10"/>
+      <g id="fxHandle">
+        <g stroke="url(#rim)" stroke-width="16" stroke-linecap="round">
+          <line x1="240" y1="240" x2="240" y2="96"/><line x1="240" y1="240" x2="240" y2="384"/>
+          <line x1="240" y1="240" x2="96" y2="240"/><line x1="240" y1="240" x2="384" y2="240"/>
+        </g>
+        <g fill="#f0cf88"><circle cx="240" cy="92" r="15"/><circle cx="240" cy="388" r="15"/><circle cx="92" cy="240" r="15"/><circle cx="388" cy="240" r="15"/></g>
+      </g>
+      <circle cx="240" cy="240" r="70" fill="url(#hub)" stroke="#f0cf88" stroke-width="4"/>
+      <text x="240" y="262" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="62" fill="#1a0f00">₿</text>
+    </svg>
+  </div>
+  <div class="fx-label">OPENING THE VAULT…</div>
+</div>
 
 <footer>
   <div class="wrap">
@@ -348,7 +402,6 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
   }));
   $("buy").innerHTML = [
     ["Big Titty Coin on pump.fun", "https://pump.fun/coin/" + MINT],
-    ["Jupiter", "https://jup.ag/swap/SOL-" + MINT],
     ["DexScreener", "https://dexscreener.com/solana/" + MINT]
   ].map(([l,u],i) => `<a class="btn ${i ? "sec" : "pri"}" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join("");
   $("socials").innerHTML = [["X", X_URL], ["Telegram", TG_URL]].filter(s => s[1])
@@ -379,12 +432,17 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
       symbol: p.baseToken?.address === mint ? p.baseToken.symbol : p.quoteToken?.symbol};
   }
 
-  const CACHE_KEY = "btct-rewards:" + WALLET + ":" + WBTC_MINT + ":" + REWARDS_FROM;
-  let cache = {};
-  try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch {}
-  const saveCache = () => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch {} };
+  const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  function makeStore(key){
+    let c = {}; try { c = JSON.parse(localStorage.getItem(key) || "{}"); } catch {}
+    return {c, save(){ try { localStorage.setItem(key, JSON.stringify(c)); } catch {} }};
+  }
+  const stores = {
+    rewards: makeStore("btct-rewards:" + WALLET + ":" + WBTC_MINT + ":" + REWARDS_FROM),
+    buys:    makeStore("btct-buys-v1:" + WALLET + ":" + MINT)
+  };
 
-  async function newSignatures(address){
+  async function newSignatures(address, cache){
     const out = []; let before;
     while (true){
       const opts = {limit:1000}; if (before) opts.before = before;
@@ -394,47 +452,64 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
       before = page[page.length - 1].signature;
     }
   }
-  function incoming(tx){
-    const m = tx?.meta; if (!m) return 0;
-    if (REWARDS_FROM){
-      const keys = tx.transaction.message.accountKeys.map(k => k.pubkey || k);
-      if (!keys.includes(REWARDS_FROM)) return 0;
-    }
-    const mine = b => b.owner === WALLET && b.mint === WBTC_MINT;
-    const sum = arr => (arr || []).filter(mine).reduce((s,b)=> s + (b.uiTokenAmount.uiAmount || 0), 0);
-    const d = sum(m.postTokenBalances) - sum(m.preTokenBalances);
-    return d > 0 ? d : 0;
+  const keysOf = tx => tx.transaction.message.accountKeys;
+  function tokenDelta(meta, mint){
+    const mine = b => b.owner === WALLET && b.mint === mint;
+    const sum = arr => (arr || []).filter(mine).reduce((s,b) => s + (b.uiTokenAmount.uiAmount || 0), 0);
+    return sum(meta.postTokenBalances) - sum(meta.preTokenBalances);
   }
-  async function scanRewards(accounts){
+  // wBTC reward: any increase in the vault's wBTC (optionally only from REWARDS_FROM)
+  function parseReward(tx){
+    if (!tx?.meta) return null;
+    if (REWARDS_FROM && !keysOf(tx).some(k => (k.pubkey || k) === REWARDS_FROM)) return null;
+    const d = tokenDelta(tx.meta, WBTC_MINT);
+    return d > 0 ? {amt:d} : null;
+  }
+  // $BTC buy: the treasury wallet signed a transaction that increased its Big Titty Coin
+  function parseBuy(tx){
+    const m = tx?.meta; if (!m) return null;
+    const d = tokenDelta(m, MINT); if (!(d > 0)) return null;
+    const keys = keysOf(tx), i = keys.findIndex(k => (k.pubkey || k) === WALLET);
+    if (i < 0 || !keys[i].signer) return null;
+    const usdc = -tokenDelta(m, USDC_MINT);
+    const sol = (m.preBalances[i] - m.postBalances[i]) / 1e9;
+    const paid = usdc > 0.01 ? {amt:usdc, unit:"USDC"} : sol > 0.00001 ? {amt:sol, unit:"SOL"} : null;
+    return {amt:d, paid};
+  }
+  async function scan(accounts, store, parse, what){
     for (const acc of accounts){
-      const sigs = await newSignatures(acc.pubkey);
+      const sigs = await newSignatures(acc.pubkey, store.c);
       for (let i = 0; i < sigs.length; i += 4){
         const batch = sigs.slice(i, i + 4);
-        $("rNote").textContent = "Reading payout history… " + Math.min(i + 4, sigs.length) + " / " + sigs.length;
+        $("rNote").textContent = "Reading " + what + " history… " + Math.min(i + 4, sigs.length) + " / " + sigs.length;
         const txs = await Promise.all(batch.map(s =>
           rpc("getTransaction",[s.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:0}])));
-        txs.forEach((tx,k) => { cache[batch[k].signature] = {amt:incoming(tx), t:batch[k].blockTime || 0}; });
-        saveCache();
+        txs.forEach((tx,k) => { const r = parse(tx); store.c[batch[k].signature] = Object.assign({amt:0, t:batch[k].blockTime || 0}, r || {}); });
+        store.save();
       }
     }
-    return Object.entries(cache).filter(([,x]) => x.amt > 0)
-      .map(([sig,x]) => ({sig, amt:x.amt, t:x.t})).sort((a,b) => a.t - b.t);
+    return Object.entries(store.c).filter(([,x]) => x.amt > 0)
+      .map(([sig,x]) => Object.assign({sig}, x)).sort((a,b) => a.t - b.t);
   }
 
   // ---- chart + ledger ----
-  let payouts = [];
+  const data = {buys:[], rewards:[]};
+  let view = "buys", prices = {btc:0, tok:0};
+  const unit = () => view === "buys" ? "$BTC" : "wBTC";
+  const amtFmt = n => view === "buys" ? n.toLocaleString("en-US",{maximumFractionDigits:0}) : btcFmt(n);
   const svg = $("chart");
   function draw(){
-    const W = svg.clientWidth, H = svg.clientHeight;
-    if (payouts.length < 2){ svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#9c9285" font-size="14">The chart appears after the second payout</text>`; return; }
+    const list = data[view], W = svg.clientWidth, H = svg.clientHeight;
+    if (list.length < 2){ svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#9c9285" font-size="14">The chart appears after the second ${view === "buys" ? "buy" : "payout"}</text>`; return; }
     const pad = {l:8, r:8, t:16, b:24};
-    let run = 0; const pts = payouts.map(p => ({t:p.t, v:(run += p.amt)}));
+    let run = 0; const pts = list.map(p => ({t:p.t, v:(run += p.amt)}));
     const t0 = pts[0].t, t1 = pts[pts.length-1].t || t0 + 1, vMax = run || 1;
     const x = t => pad.l + (t - t0) / ((t1 - t0) || 1) * (W - pad.l - pad.r);
     const y = v => H - pad.b - v / vMax * (H - pad.t - pad.b);
     const line = pts.map((p,i) => (i ? "L" : "M") + x(p.t).toFixed(1) + " " + y(p.v).toFixed(1)).join(" ");
     const area = line + ` L${x(t1).toFixed(1)} ${H - pad.b} L${x(t0).toFixed(1)} ${H - pad.b} Z`;
     const d = t => new Date(t * 1000).toLocaleDateString([], {month:"short", day:"numeric"});
+    const label = (view === "buys" ? compact(run) : btcFmt(run)) + " " + unit();
     svg.innerHTML = `
       <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7931a" stop-opacity=".35"/><stop offset="1" stop-color="#f7931a" stop-opacity="0"/></linearGradient></defs>
       <line x1="${pad.l}" x2="${W - pad.r}" y1="${H - pad.b}" y2="${H - pad.b}" stroke="#2a241b"/>
@@ -443,17 +518,55 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
       <circle cx="${x(t1)}" cy="${y(run)}" r="5" fill="#f7931a"/>
       <text x="${pad.l}" y="${H - 6}" fill="#9c9285" font-size="12">${d(t0)}</text>
       <text x="${W - pad.r}" y="${H - 6}" fill="#9c9285" font-size="12" text-anchor="end">${d(t1)}</text>
-      <text x="${Math.max(pad.l + 60, x(t1) - 10)}" y="${Math.max(14, y(run) - 12)}" fill="#f5efe6" font-size="13" font-weight="600" text-anchor="end">${btcFmt(run)} wBTC</text>`;
+      <text x="${Math.max(pad.l + 90, x(t1) - 10)}" y="${Math.max(14, y(run) - 12)}" fill="#f5efe6" font-size="13" font-weight="600" text-anchor="end">${esc(label)}</text>`;
   }
   const ro = new ResizeObserver(draw); ro.observe($("fig"));
 
-  function renderLedger(btcPrice){
-    const rows = payouts.slice().reverse().slice(0, 25);
-    $("ledger").innerHTML = rows.length ? rows.map(p => `<tr>
-      <td>${esc(new Date(p.t * 1000).toLocaleString([], {dateStyle:"medium", timeStyle:"short"}))}</td>
-      <td class="r num">${esc(btcFmt(p.amt))} wBTC<br><span style="color:var(--mute);font-size:13px">${esc(usdFmt(p.amt * btcPrice))}</span></td>
+  function renderLedger(){
+    const list = data[view], price = view === "buys" ? prices.tok : prices.btc;
+    const total = list.reduce((s,p) => s + p.amt, 0);
+    $("amtHead").textContent = view === "buys" ? "Bought" : "Received";
+    $("ledgerSum").textContent = list.length
+      ? `${list.length} ${view === "buys" ? (list.length === 1 ? "buy" : "buys") : (list.length === 1 ? "payout" : "payouts")} · ${amtFmt(total)} ${unit()} in total · worth ${usdFmt(total * price)} today`
+      : "";
+    const rows = list.slice().reverse().slice(0, 50);
+    $("ledger").innerHTML = rows.length ? rows.map(p => {
+      const sub = view === "buys"
+        ? (p.paid ? "paid " + (p.paid.unit === "SOL" ? p.paid.amt.toLocaleString("en-US",{maximumFractionDigits:3}) : p.paid.amt.toLocaleString("en-US",{maximumFractionDigits:2})) + " " + p.paid.unit : "")
+        : usdFmt(p.amt * price);
+      return `<tr>
+      <td><span class="num">${esc(new Date(p.t * 1000).toLocaleDateString([], {dateStyle:"medium"}))}</span><br><span style="color:var(--mute);font-size:13px">${esc(new Date(p.t * 1000).toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}))}</span></td>
+      <td class="r num">${esc(amtFmt(p.amt))} ${unit()}${sub ? `<br><span style="color:var(--mute);font-size:13px">${esc(sub)}</span>` : ""}</td>
       <td class="r"><a href="https://solscan.io/tx/${encodeURIComponent(p.sig)}" target="_blank" rel="noopener">${esc(short(p.sig))} ↗</a></td>
-    </tr>`).join("") : `<tr><td colspan="3" class="empty">No payouts yet.</td></tr>`;
+    </tr>`; }).join("") : `<tr><td colspan="3" class="empty">No ${view === "buys" ? "buys" : "payouts"} yet.</td></tr>`;
+  }
+  ["buys","rewards"].forEach(v => $("tab-" + v).addEventListener("click", () => {
+    view = v;
+    ["buys","rewards"].forEach(w => $("tab-" + w).setAttribute("aria-selected", String(w === v)));
+    draw(); renderLedger();
+  }));
+
+  // ---- vault opening animation ----
+  {
+    let g = ""; for (let i = 0; i < 24; i++){ const a = i / 24 * Math.PI * 2;
+      g += `<circle cx="${240 + 198*Math.cos(a)}" cy="${240 + 198*Math.sin(a)}" r="6"/>`; }
+    $("fxBolts").innerHTML = g;
+    let c = ""; for (let i = 0; i < 18; i++){
+      const a = Math.random() * Math.PI * 2, dist = 180 + Math.random() * 260;
+      c += `<span style="--x:${(Math.cos(a)*dist).toFixed(0)}px;--y:${(Math.sin(a)*dist).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;--d:${(1.15 + Math.random()*.35).toFixed(2)}s">₿</span>`;
+    }
+    $("fxCoins").innerHTML = c;
+    const fx = $("vaultFx"); let t1, t2;
+    const land = () => { $("treasury").scrollIntoView({behavior:"instant", block:"start"}); };
+    const close = () => { clearTimeout(t1); clearTimeout(t2); fx.classList.remove("on","out"); };
+    document.querySelectorAll("[data-vault]").forEach(a => a.addEventListener("click", e => {
+      e.preventDefault();
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches){ land(); return; }
+      close(); void fx.offsetWidth; fx.classList.add("on");
+      t1 = setTimeout(() => { land(); fx.classList.add("out"); }, 2350);
+      t2 = setTimeout(close, 2800);
+    }));
+    fx.addEventListener("click", () => { land(); close(); });
   }
 
   // ---- refresh loop ----
@@ -473,14 +586,17 @@ footer a{text-decoration:none;margin-right:16px}footer a:hover{color:var(--ink)}
       $("rHeld").textContent = btcFmt(held);
       $("heroTotal").textContent = usdFmt(holdUsd + held * btc.price);
 
-      payouts = await scanRewards(btcAccs);
+      prices = {btc:btc.price, tok:m.price};
+      data.rewards = await scan(btcAccs, stores.rewards, parseReward, "payout");
+      data.buys = await scan(accs, stores.buys, parseBuy, "buy");
+      const payouts = data.rewards;
       const total = payouts.reduce((s,p) => s + p.amt, 0);
       $("rAmt").textContent = btcFmt(total);
       $("rUsd").textContent = usdFmt(total * btc.price);
       $("rCount").textContent = payouts.length.toLocaleString("en-US");
       $("rLast").textContent = payouts.length ? new Date(payouts[payouts.length-1].t * 1000).toLocaleDateString([], {month:"short", day:"numeric"}) : "—";
       $("rNote").textContent = "Rewards valued at today's Bitcoin price of " + usdFmt(btc.price) + ". The total collected includes wBTC already spent on BTCT buybacks. Vault total = $BTC holdings + wBTC held now.";
-      draw(); renderLedger(btc.price);
+      draw(); renderLedger();
 
       $("status").classList.remove("err");
       $("statusText").textContent = "Live · updated " + new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
