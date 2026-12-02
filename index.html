@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Titty Coin Treasury (BTCT)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: degen but clean — big numbers, nothing competing
+   IDEA: a scoreboard for the treasury wallet
+   COLOUR: near-black ground, electric yellow accent, bitcoin orange for rewards
+   TYPE: Figtree 900 for figures, 500 for text
+   LAYOUT: one centred card, two sections, stacks naturally on phones */
+:root{--bg:#0d0d10;--card:#17171c;--tile:#1e1e25;--ink:#f4f4f6;--mute:#8b8b96;--acc:#ffd21f;--btc:#f7931a;--up:#2fd47a;--down:#ff5a5a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(1200px 600px at 50% -10%,#2a2410 0%,var(--bg) 60%);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding:24px}
+.card{width:min(580px,100%);background:var(--card);border:1px solid #26262e;border-radius:24px;padding:clamp(24px,5vw,40px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+h1,h2{margin:0 0 4px;font-size:15px;font-weight:700;letter-spacing:.02em}
+h1{color:var(--acc)}h2{color:var(--btc)}
+.wallet{font-size:13px;color:var(--mute);word-break:break-all}
+.wallet a{color:var(--mute)}
+.usd{font-weight:900;font-size:clamp(44px,11vw,72px);line-height:1.05;margin:24px 0 6px;font-variant-numeric:tabular-nums}
+.usd.sm{font-size:clamp(34px,8vw,52px);margin-top:16px}
+.bal{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.bal span{color:var(--acc)}.bal.btc span{color:var(--btc)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.stat{flex:1 1 140px;background:var(--tile);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.stat div{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--up)}.down{color:var(--down)}
+hr{border:0;border-top:1px solid #26262e;margin:32px 0 26px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.foot{margin-top:22px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.err{color:var(--down)}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:6px;vertical-align:middle}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:p 2s infinite}@keyframes p{50%{opacity:.3}}}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>BIG TITTY COIN TREASURY <span style="opacity:.6">(BTCT)</span></h1>
+  <div class="wallet">Wallet: <a id="wl" target="_blank" rel="noopener"></a></div>
+
+  <div class="usd" id="usd">$—</div>
+  <div class="bal" id="bal">— <span id="sym">TOKEN</span></div>
+
+  <div class="row">
+    <div class="stat"><b>Token price</b><div id="price">—</div></div>
+    <div class="stat"><b>24h change</b><div id="chg">—</div></div>
+    <div class="stat"><b>Market cap</b><div id="mc">—</div></div>
+  </div>
+
+  <hr>
+
+  <h2>BTC REWARDS RECEIVED</h2>
+  <div class="usd sm" id="rUsd">$—</div>
+  <div class="bal btc" id="rAmt">— <span>BTC</span></div>
+
+  <div class="row">
+    <div class="stat"><b>Payouts</b><div id="rCount">—</div></div>
+    <div class="stat"><b>Last payout</b><div id="rLast">—</div></div>
+    <div class="stat"><b>BTC held now</b><div id="rHeld">—</div></div>
+  </div>
+  <div class="note" id="rNote"></div>
+
+  <div class="foot">
+    <span id="status"><span class="pulse"></span>Loading…</span>
+    <span>Prices: DexScreener</span>
+  </div>
+</main>
+
+<script>
+{
+  // ====== CONFIG — fill these in ======
+  const WALLET = "7kcGr14ibCHS4WnYVuiyGDgKmfvopow33WJfgSsQZejz";
+  const MINT   = "C5xph2yL6gMdxmuLGxJBkGpmuDFfyi5fqkBNhvL6pump";
+  // The wrapped-BTC token the rewards arrive as. Default is Wormhole WBTC.
+  // CHECK: open your wallet on Solscan, click the reward token, copy its mint here.
+  // (cbBTC would be "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFcgw4iZ")
+  const WBTC_MINT = "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh";
+  // Optional: the wallet that sends the rewards. If set, only transfers involving it
+  // are counted (so your own BTC deposits don't inflate the number). Leave "" to count all incoming.
+  const REWARDS_FROM = "";
+  // Public RPC is rate-limited and will struggle with long reward histories.
+  // Use a free Helius key restricted to your domain: "https://mainnet.helius-rpc.com/?api-key=YOUR_KEY"
+  const RPC_URL = "https://mainnet.helius-rpc.com/?api-key=a705e243-4999-43cf-9850-ad2e16f50033";
+  const REFRESH_SECONDS = 60;
+  // ====================================
+
+  const $ = id => document.getElementById(id);
+  const usdFmt = n => n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits: n < 1 ? 8 : 2});
+  const compact = n => n.toLocaleString("en-US",{notation:"compact",maximumFractionDigits:2});
+  const btcFmt = n => n.toLocaleString("en-US",{maximumFractionDigits:8});
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  $("wl").textContent = WALLET.slice(0,6) + "…" + WALLET.slice(-6);
+  $("wl").href = "https://solscan.io/account/" + encodeURIComponent(WALLET);
+
+  async function rpc(method, params, tries = 4){
+    for (let i = 0; i < tries; i++){
+      const res = await fetch(RPC_URL,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
+      if (res.status === 429){ await sleep(800 * (i + 1)); continue; }   // rate limited → back off
+      const j = await res.json();
+      if (j.error) throw new Error("RPC: " + j.error.message);
+      return j.result;
+    }
+    throw new Error("RPC rate limit — add a Helius key");
+  }
+
+  async function tokenAccounts(mint){
+    // Mint filter works for both classic SPL and Token-2022 tokens
+    const r = await rpc("getTokenAccountsByOwner",[WALLET,{mint},{encoding:"jsonParsed"}]);
+    return r.value.map(a => ({pubkey:a.pubkey, amount:a.account.data.parsed.info.tokenAmount.uiAmount || 0}));
+  }
+
+  async function market(mint){
+    const res = await fetch("https://api.dexscreener.com/tokens/v1/solana/" + encodeURIComponent(mint));
+    const pairs = await res.json();
+    if (!Array.isArray(pairs) || !pairs.length) throw new Error("No trading pair for " + mint.slice(0,6));
+    const p = pairs.sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];
+    return {
+      price: parseFloat(p.priceUsd),
+      change: p.priceChange?.h24,
+      mcap: p.marketCap ?? p.fdv,
+      symbol: p.baseToken?.address === mint ? p.baseToken.symbol : p.quoteToken?.symbol
+    };
+  }
+
+  // ---- Rewards: add up every incoming wrapped-BTC transfer ----
+  // Results are cached in the visitor's browser so each transaction is only fetched once.
+  const CACHE_KEY = "btct-rewards:" + WALLET + ":" + WBTC_MINT + ":" + REWARDS_FROM;
+  let cache = {};
+  try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}"); } catch {}
+  const saveCache = () => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(cache)); } catch {} };
+
+  async function allSignatures(address){
+    const out = [];
+    let before;
+    while (true){
+      const opts = {limit:1000}; if (before) opts.before = before;
+      const page = await rpc("getSignaturesForAddress",[address,opts]);
+      for (const s of page){
+        if (s.signature in cache) return out;      // reached already-processed history
+        if (!s.err) out.push(s);
+      }
+      if (page.length < 1000) return out;
+      before = page[page.length - 1].signature;
+    }
+  }
+
+  function incomingAmount(tx){
+    const m = tx?.meta; if (!m) return 0;
+    if (REWARDS_FROM){
+      const keys = tx.transaction.message.accountKeys.map(k => k.pubkey || k);
+      if (!keys.includes(REWARDS_FROM)) return 0;
+    }
+    const mine = b => b.owner === WALLET && b.mint === WBTC_MINT;
+    const sum = arr => (arr || []).filter(mine).reduce((s,b)=> s + (b.uiTokenAmount.uiAmount || 0), 0);
+    const delta = sum(m.postTokenBalances) - sum(m.preTokenBalances);
+    return delta > 0 ? delta : 0;
+  }
+
+  async function scanRewards(accounts){
+    for (const acc of accounts){
+      const sigs = await allSignatures(acc.pubkey);
+      for (let i = 0; i < sigs.length; i += 4){       // 4 at a time to stay under rate limits
+        const batch = sigs.slice(i, i + 4);
+        $("rNote").textContent = "Scanning payout history… " + Math.min(i + 4, sigs.length) + " / " + sigs.length;
+        const txs = await Promise.all(batch.map(s =>
+          rpc("getTransaction",[s.signature,{encoding:"jsonParsed",maxSupportedTransactionVersion:0}])));
+        txs.forEach((tx, k) => { cache[batch[k].signature] = {amt: incomingAmount(tx), t: batch[k].blockTime || 0}; });
+        saveCache();
+      }
+    }
+    const payouts = Object.values(cache).filter(x => x.amt > 0);
+    return {
+      total: payouts.reduce((s,x)=> s + x.amt, 0),
+      count: payouts.length,
+      last: payouts.reduce((m,x)=> Math.max(m, x.t), 0)
+    };
+  }
+
+  let busy = false;
+  async function refresh(){
+    if (busy) return; busy = true;
+    try{
+      const [accs, m, btcAccs, btc] = await Promise.all([
+        tokenAccounts(MINT), market(MINT), tokenAccounts(WBTC_MINT), market(WBTC_MINT)
+      ]);
+
+      // Treasury section
+      const bal = accs.reduce((s,a)=> s + a.amount, 0);
+      $("usd").textContent = usdFmt(bal * m.price);
+      $("bal").firstChild.textContent = bal.toLocaleString("en-US",{maximumFractionDigits:2}) + " ";
+      $("sym").textContent = m.symbol || "TOKEN";
+      $("price").textContent = usdFmt(m.price);
+      if (typeof m.change === "number"){
+        $("chg").textContent = (m.change > 0 ? "+" : "") + m.change.toFixed(2) + "%";
+        $("chg").className = m.change >= 0 ? "up" : "down";
+      }
+      $("mc").textContent = m.mcap ? "$" + compact(m.mcap) : "—";
+
+      // Rewards section
+      const held = btcAccs.reduce((s,a)=> s + a.amount, 0);
+      $("rHeld").textContent = btcFmt(held);
+      const r = await scanRewards(btcAccs);
+      $("rAmt").firstChild.textContent = btcFmt(r.total) + " ";
+      $("rUsd").textContent = usdFmt(r.total * btc.price);
+      $("rCount").textContent = r.count.toLocaleString("en-US");
+      $("rLast").textContent = r.last ? new Date(r.last * 1000).toLocaleString([], {dateStyle:"short",timeStyle:"short"}) : "—";
+      $("rNote").textContent = "Valued at today's BTC price of " + usdFmt(btc.price) + ".";
+
+      $("status").innerHTML = '<span class="pulse"></span>';
+      $("status").append("Live · updated " + new Date().toLocaleTimeString());
+      $("status").classList.remove("err");
+    }catch(e){
+      $("status").textContent = "Couldn't refresh: " + e.message;
+      $("status").classList.add("err");
+    }finally{ busy = false; }
+  }
+
+  refresh();
+  setInterval(refresh, REFRESH_SECONDS * 1000);
+}
+</script>
+</body>
+</html>
