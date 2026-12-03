@@ -534,6 +534,8 @@ footer a{text-decoration:none;margin-right:16px}
       const res = await fetch(RPC_URL,{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});
       if (res.status === 429){ await sleep(800 * (i + 1)); continue; }
+      if (res.status === 401 || res.status === 403) throw new Error("Helius refused this site (" + location.hostname + "). Add it to the API key's allowed domains.");
+      if (!res.ok) throw new Error("Helius error " + res.status);
       const j = await res.json();
       if (j.error) throw new Error(j.error.message);
       return j.result;
