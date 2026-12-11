@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Big Titty Coin Treasury (BTCT)</title>
-<meta name="description" content="Big Titty Coin Treasury — a live, on-chain vault stacking wrapped Bitcoin holder rewards.">
+<meta name="description" content="Big Titty Coin Treasury — a live, on-chain vault: every BTCT trade pays a 10% fee that buys Big Titty Coin.">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="logo-180.jpg">
 <meta property="og:title" content="Big Titty Coin Treasury (BTCT)">
@@ -17,9 +17,9 @@
 /* VOICE: a private bank vault, played completely straight
    IDEA: the page behaves like a vault ledger — the door up top, the books below
    PICTURE: the mascot framed in a vault-door ring over rising ₿ coins; the door opens on demand
-   COLOUR: vault black, bitcoin orange, brushed-gold edges, teal for Elysium/holders
+   COLOUR: vault black, bitcoin orange, brushed-gold edges, Robinhood lime for the BTCT chain
    TYPE: Sora 800 for figures and titles, Inter for text, mono only for addresses */
-:root{--bg:#0a0908;--bg2:#121010;--panel:#17140f;--line:#2a241b;--ink:#f5efe6;--mute:#9c9285;--btc:#f7931a;--hold:#5ee0c4;--gold:#d9b46a;--up:#3ed68a;--down:#ff6161}
+:root{--bg:#0a0908;--bg2:#121010;--panel:#17140f;--line:#2a241b;--ink:#f5efe6;--mute:#9c9285;--btc:#f7931a;--hold:#ccff00;--gold:#d9b46a;--up:#3ed68a;--down:#ff6161}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -104,7 +104,7 @@ section.alt{background:var(--bg2);border-block:1px solid var(--line)}
 .fee .total .num{font-size:clamp(48px,7vw,72px);font-weight:800;line-height:1}
 .bar{display:flex;height:56px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .seg{display:flex;align-items:center;justify-content:center;gap:8px;border:0;padding:0 10px;font:800 18px Sora,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;transition:flex .4s cubic-bezier(.3,1.4,.5,1),opacity .25s}
-.seg.t{flex:4;background:var(--btc);color:#1a0f00}.seg.h{flex:1;background:var(--hold);color:#04241d}
+.seg.t{flex:4;background:var(--btc);color:#1a0f00}.seg.t{justify-content:center}
 .seg .more{display:none;font:600 14px Inter,sans-serif}
 .seg.on .more{display:inline}
 .legend{display:flex;flex-direction:column;gap:22px;margin-top:26px}
@@ -225,7 +225,7 @@ footer a{text-decoration:none;margin-right:16px}
   <div class="wrap">
     <div style="flex:1 1 420px">
       <h1>The vault that <em>stacks Bitcoin.</em></h1>
-      <p>BTCT is launching on Elysium. Fees from every trade go into a treasury that holds $BTC, and the wrapped Bitcoin it earns buys back BTCT. Every number here is pulled live from the chain.</p>
+      <p>BTCT is launching on Robinhood Chain. Every trade pays a 10% fee that goes entirely into buying $BTC for the vault, and the wrapped Bitcoin the vault earns buys back BTCT. Every number here is pulled live from the chain.</p>
       <div class="cta">
         <a class="btn pri" href="#treasury">See the treasury</a>
         <a class="btn sec" id="solscanHero" target="_blank" rel="noopener">Verify on Solscan ↗</a>
@@ -253,25 +253,24 @@ footer a{text-decoration:none;margin-right:16px}
 <section class="band alt" id="token">
   <div class="wrap tok">
     <div>
-      <span class="chip"><span class="dot"></span>Launching soon on Elysium</span>
+      <span class="chip"><span class="dot"></span>Launching soon on Robinhood Chain</span>
       <h2>The BTCT token</h2>
-      <p class="lede">BTCT launches on Elysium, the HYPE-powered layer 2 in the Hyperliquid ecosystem, through the Montra launchpad. Every trade pays a 5% fee, and that fee is split automatically.</p>
+      <p class="lede">BTCT launches on Robinhood Chain, the Ethereum layer 2 Robinhood built on Arbitrum. Every trade pays a 10% fee, and all of it goes into buying Big Titty Coin for the vault. There are no holder rewards: every cent builds the treasury.</p>
       <div class="facts">
-        <div class="stat"><span>Chain</span><div class="num">Elysium</div></div>
-        <div class="stat"><span>Launchpad</span><div class="num">Montra</div></div>
-        <div class="stat"><span>Trading fee</span><div class="num">5%</div></div>
-        <div class="stat"><span>Holder rewards</span><div class="num">Paid in HYPE</div></div>
+        <div class="stat"><span>Chain</span><div class="num">Robinhood Chain</div></div>
+        <div class="stat"><span>Trading fee</span><div class="num">10%</div></div>
+        <div class="stat"><span>Fee to the vault</span><div class="num">100%</div></div>
+        <div class="stat"><span>Holder rewards</span><div class="num">None</div></div>
       </div>
     </div>
     <div class="panel fee">
-      <div class="total"><h3>WHERE EVERY TRADE FEE GOES</h3><span class="num" id="feeTotal">5%</span></div>
-      <div class="bar" role="group" aria-label="4% to treasury, 1% to holders">
-        <button type="button" class="seg t" id="segT" data-fee="t">4%<span class="more">$40 per $1,000 traded</span></button>
-        <button type="button" class="seg h" id="segH" data-fee="h">1%<span class="more">$10 per $1,000</span></button>
+      <div class="total"><h3>WHERE EVERY TRADE FEE GOES</h3><span class="num" id="feeTotal">10%</span></div>
+      <div class="bar" role="group" aria-label="All 10% goes to buying Big Titty Coin for the treasury">
+        <button type="button" class="seg t" id="segT" data-fee="t">10% → Big Titty Coin<span class="more">· $100 per $1,000 traded</span></button>
       </div>
       <div class="legend">
-        <div id="rowT" data-fee="t"><i style="background:var(--btc)"></i><p><b>4% to the treasury</b><span>Collected in HYPE and swapped into Big Titty Coin on Solana for the vault. The wBTC the vault earns goes back into BTCT buybacks.</span></p></div>
-        <div id="rowH" data-fee="h"><i style="background:var(--hold)"></i><p><b>1% to BTCT holders</b><span>Paid out in HYPE.</span></p></div>
+        <div id="rowT" data-fee="t"><i style="background:var(--btc)"></i><p><b>All 10% to the treasury</b><span>Swapped into Big Titty Coin on Solana for the vault. The wBTC the vault earns goes back into BTCT buybacks.</span></p></div>
+        <div><i style="background:var(--line)"></i><p><b>0% to holders</b><span>No holder rewards. The whole fee builds the vault.</span></p></div>
       </div>
     </div>
   </div>
@@ -324,12 +323,12 @@ footer a{text-decoration:none;margin-right:16px}
 <section class="band" id="how">
   <div class="wrap">
     <h2>The 2-chain flywheel</h2>
-    <p class="lede">BTCT trading on Elysium fills the vault on Solana, and the Bitcoin the vault earns goes back into BTCT. No promises and nothing hidden. It all happens on-chain.</p>
+    <p class="lede">BTCT trading on Robinhood Chain fills the vault on Solana, and the Bitcoin the vault earns goes back into BTCT. No promises and nothing hidden. It all happens on-chain.</p>
     <div class="fly">
       <div class="fw" aria-hidden="true">
-        <div class="node" id="fwA" style="--c:var(--hold)"><b>BTCT trades</b><span>Elysium</span></div>
+        <div class="node" id="fwA" style="--c:var(--hold)"><b>BTCT trades</b><span>Robinhood Chain</span></div>
         <div class="arw" id="arFee" style="--c:var(--hold)"><i>→</i>fee</div>
-        <div class="node" id="fwB" style="--c:var(--hold)"><b>4% fee in HYPE</b><span>Elysium</span></div>
+        <div class="node" id="fwB" style="--c:var(--hold)"><b>10% trading fee</b><span>Robinhood Chain</span></div>
         <div class="arw" id="arBuy" style="--c:var(--btc)"><i>↑</i>buyback</div>
         <div class="hub">2-chain<br><em>flywheel</em><small>Step <span id="fwNum">1</span> of 5</small></div>
         <div class="arw" id="arSwap" style="--c:var(--btc)"><i>↓</i>swap</div>
@@ -338,11 +337,11 @@ footer a{text-decoration:none;margin-right:16px}
         <div class="node" id="fwD" style="--c:var(--btc)"><b>$BTC in the vault</b><span>Solana</span></div>
       </div>
       <ol class="flow" id="flow">
-        <li tabindex="0"><i>1</i><span><b>BTCT is traded on Elysium</b><span>Every buy and sell pays a 5% fee. 1% goes straight to BTCT holders in HYPE.</span></span></li>
-        <li tabindex="0"><i>2</i><span><b>4% goes to the treasury</b><span>The treasury's share is collected in HYPE.</span></span></li>
-        <li tabindex="0"><i>3</i><span><b>HYPE becomes $BTC on Solana</b><span>The HYPE is swapped into Big Titty Coin and sent to the vault wallet.</span></span></li>
+        <li tabindex="0"><i>1</i><span><b>BTCT is traded on Robinhood Chain</b><span>Every buy and sell pays a 10% fee.</span></span></li>
+        <li tabindex="0"><i>2</i><span><b>The whole fee goes to the treasury</b><span>All 10% is collected for the vault. There are no holder rewards.</span></span></li>
+        <li tabindex="0"><i>3</i><span><b>Fees become $BTC on Solana</b><span>The fees are swapped into Big Titty Coin and sent to the vault wallet.</span></span></li>
         <li tabindex="0"><i>4</i><span><b>The vault earns Bitcoin</b><span>Big Titty Coin pays its holders wrapped Bitcoin, and the vault collects its share.</span></span></li>
-        <li tabindex="0"><i>5</i><span><b>wBTC buys back BTCT</b><span>The vault spends the wBTC it earns on BTCT buybacks on Elysium, and the loop starts again.</span></span></li>
+        <li tabindex="0"><i>5</i><span><b>wBTC buys back BTCT</b><span>The vault spends the wBTC it earns on BTCT buybacks on Robinhood Chain, and the loop starts again.</span></span></li>
       </ol>
     </div>
   </div>
@@ -399,7 +398,7 @@ footer a{text-decoration:none;margin-right:16px}
   const RPC_URL   = "https://mainnet.helius-rpc.com/?api-key=a705e243-4999-43cf-9850-ad2e16f50033";
   const REFRESH_SECONDS = 60;
   // Optional — leave "" to hide
-  const BTCT_CA  = "";   // BTCT contract on Elysium — fill in after launch
+  const BTCT_CA  = "";   // BTCT contract on Robinhood Chain — fill in after launch
   const X_URL    = "";
   const TG_URL   = "";
   // ====================
@@ -439,11 +438,11 @@ footer a{text-decoration:none;margin-right:16px}
     if (el._seen) return runCount(el);
     if (!el._obs){ el._obs = true; const m = String(txt).match(NUM_RE); if (m) el.textContent = m[1] + (0).toFixed((m[2].split(".")[1] || "").length) + m[3]; io.observe(el); }
   }
-  setNum("feeTotal", "5%");
+  setNum("feeTotal", "10%");
 
   // ---- static links ----
   $("solscanHero").href = "https://solscan.io/account/" + WALLET;
-  const addrRows = [["BTCT contract · Elysium", BTCT_CA], ["Treasury wallet · Solana", WALLET], ["Big Titty Coin ($BTC) · Solana", MINT]];
+  const addrRows = [["BTCT contract · Robinhood Chain", BTCT_CA], ["Treasury wallet · Solana", WALLET], ["Big Titty Coin ($BTC) · Solana", MINT]];
   $("addrs").innerHTML = addrRows.map(([l,a],i) => `
     <div class="addr"><div><span>${esc(l)}</span><code class="mono">${a ? esc(a) : "Launching soon"}</code></div>
       ${a ? `<div class="acts">
@@ -491,7 +490,7 @@ footer a{text-decoration:none;margin-right:16px}
 
   // ---- fee bar ----
   {
-    const parts = {t:[$("segT"),$("rowT"),4,4.4,3.2], h:[$("segH"),$("rowH"),1,2.4,.8]};
+    const parts = {t:[$("segT"),$("rowT"),1,1,1]};
     const set = k => Object.entries(parts).forEach(([key,[seg,row,base,grow,shrink]]) => {
       seg.style.flex = k === key ? grow : k ? shrink : base;
       seg.classList.toggle("on", k === key); row.classList.toggle("on", k === key);
