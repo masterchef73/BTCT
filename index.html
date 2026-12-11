@@ -99,7 +99,7 @@ section.alt{background:var(--bg2);border-block:1px solid var(--line)}
 .tok{display:flex;flex-wrap:wrap;gap:40px;align-items:center}
 .tok>div:first-child{flex:1 1 420px}.tok>.panel{flex:1 1 440px}
 .chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:6px 14px;margin-bottom:18px}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:22px}
 .fee .total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
 .fee .total .num{font-size:clamp(48px,7vw,72px);font-weight:800;line-height:1}
 .bar{display:flex;height:56px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
@@ -255,12 +255,11 @@ footer a{text-decoration:none;margin-right:16px}
     <div>
       <span class="chip"><span class="dot"></span>Launching soon on Robinhood Chain</span>
       <h2>The BTCT token</h2>
-      <p class="lede">BTCT launches on Robinhood Chain, the Ethereum layer 2 Robinhood built on Arbitrum, through the Pons launchpad. BTCT carries a 10% trading tax, and all of it goes into buying Big Titty Coin for the vault. There are no holder rewards: every cent builds the treasury.</p>
+      <p class="lede">BTCT launches on Robinhood Chain, the Ethereum layer 2 Robinhood built on Arbitrum, through the Pons launchpad. BTCT carries a 10% trading tax, and all of it goes into buying Big Titty Coin for the vault.</p>
       <div class="facts">
         <div class="stat"><span>Chain</span><div class="num">Robinhood Chain</div></div>
         <div class="stat"><span>Launchpad</span><div class="num">Pons</div></div>
         <div class="stat"><span>Trading tax</span><div class="num">10% → vault</div></div>
-        <div class="stat"><span>Holder rewards</span><div class="num">None</div></div>
       </div>
     </div>
     <div class="panel fee">
@@ -270,8 +269,6 @@ footer a{text-decoration:none;margin-right:16px}
       </div>
       <div class="legend">
         <div id="rowT" data-fee="t"><i style="background:var(--btc)"></i><p><b>All 10% to the treasury</b><span>Swapped into Big Titty Coin on Solana for the vault. The wBTC the vault earns goes back into BTCT buybacks.</span></p></div>
-        <div><i style="background:var(--line)"></i><p><b>0% to holders</b><span>No holder rewards. The whole tax builds the vault.</span></p></div>
-        <p style="margin:0;font-size:13px;color:var(--mute)">Pons also charges its standard 1% pool fee on every trade.</p>
       </div>
     </div>
   </div>
@@ -339,7 +336,7 @@ footer a{text-decoration:none;margin-right:16px}
       </div>
       <ol class="flow" id="flow">
         <li tabindex="0"><i>1</i><span><b>BTCT is traded on Robinhood Chain</b><span>Every buy and sell pays a 10% tax, on top of Pons' standard 1% pool fee.</span></span></li>
-        <li tabindex="0"><i>2</i><span><b>The whole tax goes to the treasury</b><span>All 10% is collected for the vault. There are no holder rewards.</span></span></li>
+        <li tabindex="0"><i>2</i><span><b>The whole tax goes to the treasury</b><span>All 10% is collected for the vault.</span></span></li>
         <li tabindex="0"><i>3</i><span><b>The tax becomes $BTC on Solana</b><span>It is swapped into Big Titty Coin and sent to the vault wallet.</span></span></li>
         <li tabindex="0"><i>4</i><span><b>The vault earns Bitcoin</b><span>Big Titty Coin pays its holders wrapped Bitcoin, and the vault collects its share.</span></span></li>
         <li tabindex="0"><i>5</i><span><b>wBTC buys back BTCT</b><span>The vault spends the wBTC it earns on BTCT buybacks on Robinhood Chain, and the loop starts again.</span></span></li>
