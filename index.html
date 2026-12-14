@@ -312,7 +312,7 @@ footer a{text-decoration:none;margin-right:16px}
     <div class="panel goal" id="goal">
       <div class="gtop">
         <div><h3>NEXT GOAL</h3><p>Once the vault buys $5,000 worth of Big Titty Coin, it will start buying up the main pairs:</p></div>
-        <div class="gnum"><span class="num" id="goalNow">$—</span><small>of $5,000 bought</small></div>
+        <div class="gnum"><span class="num" id="goalNow">$—</span><small>of $5,000 in the vault</small></div>
       </div>
       <div class="gbar" role="progressbar" aria-label="Progress to the $5,000 goal" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="0" id="goalBar"><i id="goalFill"></i></div>
       <div class="gmeta"><span><b id="goalPct">0%</b> complete</span><span id="goalLeft"></span></div>
@@ -424,7 +424,6 @@ footer a{text-decoration:none;margin-right:16px}
   const REFRESH_SECONDS = 60;
   const GOAL_USD  = 5000;    // $ of Big Titty Coin to buy before buying the main pairs
   const PAIRS     = ["AMD", "LTC", "ETH", "NVDA", "BNB", "XRP", "CCC"];
-  const SOL_MINT  = "So11111111111111111111111111111111111111112";
   // Optional — leave "" to hide
   const BTCT_CA  = "";   // BTCT contract on Robinhood Chain — fill in after launch
   const X_URL    = "";
@@ -712,7 +711,7 @@ footer a{text-decoration:none;margin-right:16px}
     draw(); renderLedger();
   }));
 
-  // ---- $5,000 goal ----
+  // ---- $5,000 goal (value of the $BTC held now) ----
   $("pairs").innerHTML = PAIRS.map(t => `<span>${esc(t)}</span>`).join("");
   const goalPct = () => live && live.spent != null ? Math.min(100, live.spent / GOAL_USD * 100) : 0;
   function renderGoal(){
@@ -787,7 +786,9 @@ footer a{text-decoration:none;margin-right:16px}
       const [accs, m, btcAccs, btc] = await Promise.all([tokenAccounts(MINT), market(MINT), tokenAccounts(WBTC_MINT), market(WBTC_MINT)]);
       const bal = accs.reduce((s,a) => s + a.amount, 0), held = btcAccs.reduce((s,a) => s + a.amount, 0);
       const holdUsd = bal * m.price, heldUsd = held * btc.price;
-      live = {bal, held, holdUsd, heldUsd, total: holdUsd + heldUsd, spent: live ? live.spent : null};
+      // Goal progress = today's value of the Big Titty Coin in the wallet
+      live = {bal, held, holdUsd, heldUsd, total: holdUsd + heldUsd, spent: holdUsd};
+      renderGoal();
       setNum("usd", usdFmt(holdUsd));
       setNum("bal", bal.toLocaleString("en-US",{maximumFractionDigits:0}));
       $("sym").textContent = "$" + (m.symbol || "BTC");
@@ -800,13 +801,6 @@ footer a{text-decoration:none;margin-right:16px}
       prices = {btc:btc.price, tok:m.price};
       data.rewards = await scan(btcAccs, stores.rewards, parseReward, "payout");
       data.buys = await scan(accs, stores.buys, parseBuy, "buy");
-      // Goal progress: what the vault paid for its $BTC (USDC as-is, SOL at today's SOL price)
-      const needSol = data.buys.some(p => p.paid && p.paid.unit === "SOL");
-      const solPrice = needSol ? await market(SOL_MINT).then(x => x.price).catch(() => 0) : 0;
-      live.spent = data.buys.reduce((sum,p) => sum + (p.paid
-        ? (p.paid.unit === "USDC" ? p.paid.amt : (solPrice ? p.paid.amt * solPrice : p.amt * m.price))
-        : p.amt * m.price), 0);
-      renderGoal();
       const payouts = data.rewards;
       const total = payouts.reduce((s,p) => s + p.amt, 0);
       setNum("rAmt", btcFmt(total));
