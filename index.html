@@ -189,6 +189,20 @@ footer a{text-decoration:none;margin-right:16px}
 .vchips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .vchip{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:left}
 .vchip span{display:block;font-size:13px;color:var(--mute)}.vchip b{font:600 16px Sora,sans-serif}
+.vgoal{width:min(440px,88vw);text-align:left}
+.vgoal .grow{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute);margin-bottom:8px}
+.vgoal .grow b{color:var(--ink);font:600 14px Sora,sans-serif;white-space:nowrap}
+/* goal */
+.goal{margin-top:18px}
+.gtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px}
+.gtop p{margin:8px 0 0;color:var(--mute);max-width:56ch}
+.gnum{text-align:right}.gnum .num{display:block;font-size:clamp(28px,4vw,40px);font-weight:800;line-height:1.05}.gnum small{color:var(--mute);font-size:14px}
+.gbar{height:14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);overflow:hidden}
+.gbar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#f7931a,#ffc46b);box-shadow:0 0 18px rgba(247,147,26,.5);transition:width 1.4s cubic-bezier(.2,.8,.3,1)}
+.gmeta{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:14px;color:var(--mute)}
+.gmeta b{color:var(--btc)}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pairs span{font:600 14px Sora,sans-serif;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03)}
 @keyframes vfade{from{opacity:0}to{opacity:1}}
 @keyframes vdoorIn{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes vspin{to{transform:rotate(320deg)}}
@@ -295,6 +309,15 @@ footer a{text-decoration:none;margin-right:16px}
       </div>
     </div>
     <p class="lede" id="rNote" style="margin-top:14px;font-size:14px"></p>
+    <div class="panel goal" id="goal">
+      <div class="gtop">
+        <div><h3>NEXT GOAL</h3><p>Once the vault buys $5,000 worth of Big Titty Coin, it will start buying up the main pairs:</p></div>
+        <div class="gnum"><span class="num" id="goalNow">$—</span><small>of $5,000 bought</small></div>
+      </div>
+      <div class="gbar" role="progressbar" aria-label="Progress to the $5,000 goal" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="0" id="goalBar"><i id="goalFill"></i></div>
+      <div class="gmeta"><span><b id="goalPct">0%</b> complete</span><span id="goalLeft"></span></div>
+      <div class="pairs" id="pairs"></div>
+    </div>
   </div>
 </section>
 
@@ -382,6 +405,10 @@ footer a{text-decoration:none;margin-right:16px}
       <div class="vchip"><span id="vChipA2">in Big Titty Coin</span><b id="vChipA">—</b></div>
       <div class="vchip"><span id="vChipB2">in wrapped Bitcoin</span><b id="vChipB">—</b></div>
     </div>
+    <div class="vgoal">
+      <div class="grow"><span>Goal: $5,000 of Big Titty Coin</span><b id="vGoalTxt">—</b></div>
+      <div class="gbar" role="progressbar" aria-label="Progress to the $5,000 goal" aria-valuemin="0" aria-valuemax="5000" id="vGoalBar"><i id="vGoalFill"></i></div>
+    </div>
     <button type="button" class="btn pri" id="vGo">See the treasury</button>
   </div>
 </div>
@@ -395,6 +422,9 @@ footer a{text-decoration:none;margin-right:16px}
   const REWARDS_FROM = "";   // optional: reward sender wallet, to ignore your own deposits
   const RPC_URL   = "https://mainnet.helius-rpc.com/?api-key=a705e243-4999-43cf-9850-ad2e16f50033";
   const REFRESH_SECONDS = 60;
+  const GOAL_USD  = 5000;    // $ of Big Titty Coin to buy before buying the main pairs
+  const PAIRS     = ["AMD", "LTC", "ETH", "NVDA", "BNB", "XRP", "CCC"];
+  const SOL_MINT  = "So11111111111111111111111111111111111111112";
   // Optional — leave "" to hide
   const BTCT_CA  = "";   // BTCT contract on Robinhood Chain — fill in after launch
   const X_URL    = "";
@@ -547,7 +577,8 @@ footer a{text-decoration:none;margin-right:16px}
     const res = await fetch("https://api.dexscreener.com/tokens/v1/solana/" + encodeURIComponent(mint));
     const pairs = await res.json();
     if (!Array.isArray(pairs) || !pairs.length) throw new Error("no price for " + short(mint));
-    const p = pairs.sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];
+    const own = pairs.filter(x => x.baseToken?.address === mint);
+    const p = (own.length ? own : pairs).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];
     return {price:parseFloat(p.priceUsd), change:p.priceChange?.h24, mcap:p.marketCap ?? p.fdv,
       symbol: p.baseToken?.address === mint ? p.baseToken.symbol : p.quoteToken?.symbol};
   }
@@ -681,17 +712,40 @@ footer a{text-decoration:none;margin-right:16px}
     draw(); renderLedger();
   }));
 
+  // ---- $5,000 goal ----
+  $("pairs").innerHTML = PAIRS.map(t => `<span>${esc(t)}</span>`).join("");
+  const goalPct = () => live && live.spent != null ? Math.min(100, live.spent / GOAL_USD * 100) : 0;
+  function renderGoal(){
+    if (!live || live.spent == null) return;
+    const pct = goalPct(), left = Math.max(0, GOAL_USD - live.spent);
+    setNum("goalNow", usd2(Math.min(live.spent, GOAL_USD * 10)));
+    $("goalPct").textContent = pct.toFixed(pct < 10 ? 1 : 0) + "%";
+    $("goalLeft").textContent = left > 0 ? usd2(left) + " to go" : "Goal reached: buying the main pairs";
+    $("goalBar").setAttribute("aria-valuenow", Math.round(live.spent));
+    if ($("goalFill")._shown || reduce) $("goalFill").style.width = pct + "%";
+  }
+  if ("IntersectionObserver" in window){
+    const gio = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ gio.disconnect(); $("goalFill")._shown = true; $("goalFill").style.width = goalPct() + "%"; } }), {threshold:.4});
+    gio.observe($("goal"));
+  } else $("goalFill")._shown = true;
+
   // ---- the vault (opens from "Open the vault" or the hero door) ----
   let live = null;   // latest figures for the vault view
   {
     const vault = $("vault");
-    let t1, raf, opener;
-    const stop = () => { clearTimeout(t1); cancelAnimationFrame(raf); };
+    let t1, t2, raf, opener;
+    const stop = () => { clearTimeout(t1); clearTimeout(t2); cancelAnimationFrame(raf); };
     const fill = () => {
       $("vChipA").textContent = live ? live.bal.toLocaleString("en-US",{maximumFractionDigits:0}) + " $BTC" : "—";
       $("vChipA2").textContent = live ? usd2(live.holdUsd) + " in Big Titty Coin" : "in Big Titty Coin";
       $("vChipB").textContent = live ? btcFmt(live.held) + " wBTC" : "—";
       $("vChipB2").textContent = live ? usd2(live.heldUsd) + " in wrapped Bitcoin" : "in wrapped Bitcoin";
+      const has = live && live.spent != null;
+      $("vGoalTxt").textContent = has ? usd2(Math.min(live.spent, GOAL_USD)) + " / $5,000" : "—";
+      $("vGoalBar").setAttribute("aria-valuenow", has ? Math.round(live.spent) : 0);
+      const f = $("vGoalFill"); f.style.transition = "none"; f.style.width = "0";
+      void f.offsetWidth; f.style.transition = "";
+      t2 = setTimeout(() => { f.style.width = goalPct() + "%"; }, reduce ? 0 : 2300);
     };
     const open = e => {
       if (e) e.preventDefault();
@@ -733,7 +787,7 @@ footer a{text-decoration:none;margin-right:16px}
       const [accs, m, btcAccs, btc] = await Promise.all([tokenAccounts(MINT), market(MINT), tokenAccounts(WBTC_MINT), market(WBTC_MINT)]);
       const bal = accs.reduce((s,a) => s + a.amount, 0), held = btcAccs.reduce((s,a) => s + a.amount, 0);
       const holdUsd = bal * m.price, heldUsd = held * btc.price;
-      live = {bal, held, holdUsd, heldUsd, total: holdUsd + heldUsd};
+      live = {bal, held, holdUsd, heldUsd, total: holdUsd + heldUsd, spent: live ? live.spent : null};
       setNum("usd", usdFmt(holdUsd));
       setNum("bal", bal.toLocaleString("en-US",{maximumFractionDigits:0}));
       $("sym").textContent = "$" + (m.symbol || "BTC");
@@ -746,6 +800,13 @@ footer a{text-decoration:none;margin-right:16px}
       prices = {btc:btc.price, tok:m.price};
       data.rewards = await scan(btcAccs, stores.rewards, parseReward, "payout");
       data.buys = await scan(accs, stores.buys, parseBuy, "buy");
+      // Goal progress: what the vault paid for its $BTC (USDC as-is, SOL at today's SOL price)
+      const needSol = data.buys.some(p => p.paid && p.paid.unit === "SOL");
+      const solPrice = needSol ? await market(SOL_MINT).then(x => x.price).catch(() => 0) : 0;
+      live.spent = data.buys.reduce((sum,p) => sum + (p.paid
+        ? (p.paid.unit === "USDC" ? p.paid.amt : (solPrice ? p.paid.amt * solPrice : p.amt * m.price))
+        : p.amt * m.price), 0);
+      renderGoal();
       const payouts = data.rewards;
       const total = payouts.reduce((s,p) => s + p.amt, 0);
       setNum("rAmt", btcFmt(total));
